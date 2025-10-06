@@ -1,0 +1,137 @@
+loadstring([[
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+gui.Name = "SpeedChangerUI"
+gui.ResetOnSpawn = false
+
+local keyRequired = "Cruz"
+local jumpConnection = nil
+
+-- Frame container
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 240, 0, 400)
+frame.Position = UDim2.new(0.5, -120, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.Text = "Speed Changer"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Key Entry
+local keyBox = Instance.new("TextBox", frame)
+keyBox.Size = UDim2.new(1, -40, 0, 40)
+keyBox.Position = UDim2.new(0, 20, 0, 40)
+keyBox.PlaceholderText = "Enter Key"
+keyBox.TextScaled = true
+keyBox.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+keyBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+Instance.new("UICorner", keyBox).CornerRadius = UDim.new(0, 10)
+
+local confirmBtn = Instance.new("TextButton", frame)
+confirmBtn.Size = UDim2.new(1, -40, 0, 40)
+confirmBtn.Position = UDim2.new(0, 20, 0, 90)
+confirmBtn.Text = "Confirm Key"
+confirmBtn.TextScaled = true
+confirmBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+confirmBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+Instance.new("UICorner", confirmBtn).CornerRadius = UDim.new(0, 10)
+
+-- Controls
+local function createControls()
+    local speedBox = Instance.new("TextBox", frame)
+    speedBox.Size = UDim2.new(1, -40, 0, 40)
+    speedBox.Position = UDim2.new(0, 20, 0, 140)
+    speedBox.PlaceholderText = "Enter Speed (max 500)"
+    speedBox.TextScaled = true
+    speedBox.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    speedBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", speedBox).CornerRadius = UDim.new(0, 10)
+
+    local setSpeedBtn = Instance.new("TextButton", frame)
+    setSpeedBtn.Size = UDim2.new(1, -40, 0, 40)
+    setSpeedBtn.Position = UDim2.new(0, 20, 0, 190)
+    setSpeedBtn.Text = "SET SPEED"
+    setSpeedBtn.TextScaled = true
+    setSpeedBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    setSpeedBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", setSpeedBtn).CornerRadius = UDim.new(0, 10)
+
+    setSpeedBtn.MouseButton1Click:Connect(function()
+        local speed = tonumber(speedBox.Text)
+        if speed and speed > 0 and speed <= 500 then
+            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                player.Character.Humanoid.WalkSpeed = speed
+            end
+        else
+            speedBox.Text = "Invalid (max 500)"
+        end
+    end)
+
+    local stopBtn = Instance.new("TextButton", frame)
+    stopBtn.Size = UDim2.new(1, -40, 0, 40)
+    stopBtn.Position = UDim2.new(0, 20, 0, 240)
+    stopBtn.Text = "STOP SPEED"
+    stopBtn.TextScaled = true
+    stopBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    stopBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", stopBtn).CornerRadius = UDim.new(0, 10)
+    stopBtn.MouseButton1Click:Connect(function()
+        if player.Character and player.Character:FindFirstChild("Humanoid") then
+            player.Character.Humanoid.WalkSpeed = 16
+        end
+    end)
+
+    local infJumpBtn = Instance.new("TextButton", frame)
+    infJumpBtn.Size = UDim2.new(1, -40, 0, 40)
+    infJumpBtn.Position = UDim2.new(0, 20, 0, 290)
+    infJumpBtn.Text = "INF JUMP"
+    infJumpBtn.TextScaled = true
+    infJumpBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    infJumpBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", infJumpBtn).CornerRadius = UDim.new(0, 10)
+
+    local infJumpOffBtn = Instance.new("TextButton", frame)
+    infJumpOffBtn.Size = UDim2.new(1, -40, 0, 40)
+    infJumpOffBtn.Position = UDim2.new(0, 20, 0, 340)
+    infJumpOffBtn.Text = "INF JUMP OFF"
+    infJumpOffBtn.TextScaled = true
+    infJumpOffBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+    infJumpOffBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    Instance.new("UICorner", infJumpOffBtn).CornerRadius = UDim.new(0, 10)
+
+    infJumpBtn.MouseButton1Click:Connect(function()
+        if jumpConnection then jumpConnection:Disconnect() end
+        jumpConnection = game:GetService("UserInputService").JumpRequest:Connect(function()
+            if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+                player.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+            end
+        end)
+    end)
+
+    infJumpOffBtn.MouseButton1Click:Connect(function()
+        if jumpConnection then
+            jumpConnection:Disconnect()
+            jumpConnection = nil
+        end
+    end)
+end
+
+-- Key Check
+confirmBtn.MouseButton1Click:Connect(function()
+    if keyBox.Text == keyRequired then
+        keyBox:Destroy()
+        confirmBtn:Destroy()
+        createControls()
+    else
+        keyBox.Text = "Invalid Key!"
+    end
+end)
+]])()
